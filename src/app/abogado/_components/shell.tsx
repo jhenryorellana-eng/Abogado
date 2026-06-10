@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -75,10 +75,16 @@ export function TopBar() {
   const { me } = useAbogado()
   const supabase = createClient()
 
-  const now = new Date()
-  const greet = now.getHours() < 12 ? 'Buenos días' : now.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches'
-  const dateStr = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone?.split('/').pop()?.replace('_', ' ') || 'local'
+  // Reloj solo en cliente: en SSR (Vercel corre en UTC) el saludo/fecha/tz no
+  // coinciden con el navegador del abogado y rompen la hidratación.
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => { setNow(new Date()) }, [])
+
+  const greet = now
+    ? (now.getHours() < 12 ? 'Buenos días' : now.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches')
+    : 'Hola'
+  const dateStr = now ? now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : ''
+  const tz = now ? (Intl.DateTimeFormat().resolvedOptions().timeZone?.split('/').pop()?.replace('_', ' ') || 'local') : '…'
 
   const name = me?.lawyer.name || ''
   const initials = name
