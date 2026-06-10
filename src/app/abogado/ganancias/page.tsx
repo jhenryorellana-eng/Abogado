@@ -62,7 +62,7 @@ export default function GananciasPage() {
           <div style={{ flex: 1, minWidth: 240 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 7 }}>
               <span style={{ fontWeight: 800, fontSize: 13.5 }}>{done} de ~{batchSize} revisiones</span>
-              <span className="muted" style={{ fontWeight: 700, fontSize: 13 }}>≈ ${estimated.toLocaleString()} al completar el lote</span>
+              <span className="muted" style={{ fontWeight: 700, fontSize: 13 }}>≈ ${estimated.toLocaleString('en-US')} al completar el lote</span>
             </div>
             <div className="progress-track"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
             <div style={{ marginTop: 12 }}>

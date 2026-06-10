@@ -101,7 +101,7 @@ export default function MiDiaPage() {
         <Kpi
           icon="payments" iconColor="var(--gold-deep)" label="Ganado este lote"
           val={`$${me?.batch.earned_total ?? 0}`} valColor="var(--gold-deep)"
-          sub={`de ~$${estimated.toLocaleString()} estimados · ${me?.batch.batch_size ?? 100} casos`}
+          sub={`de ~$${estimated.toLocaleString('en-US')} estimados · ${me?.batch.batch_size ?? 100} casos`}
         />
         <Kpi icon="timer" label="Tiempo promedio" val={avgMin} sub="meta 5–10 min" />
       </div>
