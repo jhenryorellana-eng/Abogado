@@ -136,8 +136,24 @@ export async function POST(request: NextRequest) {
 
   if (insertErr) {
     if (insertErr.code === '23505') {
-      // Carrera con otro POST simultáneo del mismo caso
-      return NextResponse.json({ error: 'Ya existe una validación activa para este caso' }, { status: 409 })
+      // Carrera con otro POST simultáneo del mismo caso. Devolvemos el id de la
+      // validación activa para que el emisor reconcilie sin un GET extra (DOC-70 §10.7).
+      const { data: active } = await service
+        .from('legal_validations')
+        .select('id, status, semaforo')
+        .eq('source', p.source)
+        .eq('external_case_id', p.external_case_id)
+        .in('status', ['queued', 'in_review'])
+        .maybeSingle()
+      return NextResponse.json(
+        {
+          error: 'Ya existe una validación activa para este caso',
+          validation_id: active?.id ?? null,
+          status: active?.status ?? null,
+          semaforo: active?.semaforo ?? null,
+        },
+        { status: 409 },
+      )
     }
     log.error('insert failed', insertErr)
     return NextResponse.json({ error: 'No se pudo encolar la validación' }, { status: 500 })
